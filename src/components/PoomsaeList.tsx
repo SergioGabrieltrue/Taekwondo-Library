@@ -1,8 +1,8 @@
-import { FlatList, StyleSheet, Pressable, Linking, Alert } from "react-native";
-import { ThemedText } from "./themed-text";
 import type { PoomsaeItem } from "@/data/poomsae";
-import { ThemedView } from "./themed-view";
 import { useRouter } from "expo-router";
+import { FlatList, Pressable, StyleSheet, useWindowDimensions } from "react-native";
+import { ThemedText } from "./themed-text";
+import { ThemedView } from "./themed-view";
 
 
 
@@ -13,34 +13,40 @@ type PoomsaeListProps = {
 
 
 
-export default function PoomsaeList({ data, categoria}: PoomsaeListProps) {
+export default function PoomsaeList({ data, categoria }: PoomsaeListProps) {
 
     const router = useRouter()
+    const {width} = useWindowDimensions()
 
-    const handleDetails =  (id: number, categoria: PoomsaeListProps["categoria"]) => {
-    if(!id){
-        throw new Error("Id não identificado.")
+    const columns = width < 600 ? 1 : width < 1000 ? 2 : 3;
+
+    const handleDetails = (id: number, categoria: PoomsaeListProps["categoria"]) => {
+        if (!id) {
+            throw new Error("Id não identificado.")
+        }
+        router.push(`/poomsae/${categoria}/${id}`)
     }
-    router.push(`/poomsae/${categoria}/${id}`)
-}
 
     return (
         <FlatList
             keyExtractor={(item) => item.id.toString()}
             data={data}
-
+            key={columns}
+            numColumns={columns}
+            columnWrapperStyle={columns > 1 ? { gap: 16 } : undefined}
+            
             renderItem={({ item }) => {
                 const urlPoomsae = item.videoUrl
                 // const idPoomsae = item.id
 
                 return (<Pressable
-                    onPress={() => handleDetails(item.id, categoria)} >
+                    onPress={() => handleDetails(item.id, categoria)}
+                    style={styles.cardList} >
                     {({ pressed }) => (
 
                         <ThemedView style={[
-                            styles.cardPoomsae,
-                            pressed && styles.cardPoomsaePressed,
-                            urlPoomsae && styles.cardPoomsaeActive
+                            urlPoomsae ? [styles.cardPoomsae, styles.cardPoomsaeActive,] : styles.cardPoomsae,
+                            pressed && styles.cardPoomsaePressed
                         ]}>
                             <ThemedText type="subtitle">
                                 {item.nome}
@@ -66,13 +72,17 @@ export default function PoomsaeList({ data, categoria}: PoomsaeListProps) {
 }
 
 const styles = StyleSheet.create({
+    cardList: {
+        flex: 1,
+    }
+    ,
     cardPoomsae: {
         padding: 16,
-        margin: 8,
+        marginVertical: 8,
         borderWidth: 2,
         borderStyle: 'solid', // Opções: 'solid', 'dotted' ou 'dashed'
         borderColor: '#8E8E93',
-        backgroundColor: "#F2F2F7",
+        backgroundColor: "#d3d3d3",
         borderRadius: 15,
     }
     ,
@@ -80,7 +90,8 @@ const styles = StyleSheet.create({
         backgroundColor: "#e9f87c"
     },
     cardPoomsaeActive: {
-        backgroundColor: "#d3d3d3"
+
+        backgroundColor: "#F2F2F7"
     }
 });
 

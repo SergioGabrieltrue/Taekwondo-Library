@@ -1,13 +1,13 @@
-import { Platform, StyleSheet, Pressable, FlatList } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { WebBadge } from '@/components/web-badge';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useState } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { PoomsaeSections } from '@/data/poomsae';
 import PoomsaeList from '@/components/PoomsaeList';
+import { PoomsaeSections } from '@/data/poomsae';
 
 export default function HomeScreen() {
 
@@ -15,21 +15,25 @@ export default function HomeScreen() {
   const [faixaPretaAberta, setFaixaPretaAberta] = useState(false);
 
 
-  const openPoomsae = (poomsaeType : "coloridas" | "pretas") => {
-   
-      if(poomsaeType === "coloridas"){
-        setFaixaColoridaAberta((prev)=>!prev)
-      }
-      else if(poomsaeType === "pretas"){
-        setFaixaPretaAberta((prev)=>!prev)
-      }
-    
+  const openPoomsae = (poomsaeType: "coloridas" | "pretas") => {
+
+    if (poomsaeType === "coloridas") {
+      setFaixaColoridaAberta((prev) => !prev)
+    }
+    else if (poomsaeType === "pretas") {
+      setFaixaPretaAberta((prev) => !prev)
+    }
+
   }
 
-    const dadosColoridas = PoomsaeSections.coloridas
-    const dadosPretas = PoomsaeSections.pretas
+  const dadosColoridas = PoomsaeSections.coloridas
+  const dadosPretas = PoomsaeSections.pretas
 
-    return (
+  return (
+    <ScrollView   contentContainerStyle={{
+        padding: 16,
+        margin: 16
+    }}>
       <ThemedView style={styles.container}>
         <SafeAreaView style={styles.safeArea}>
           <ThemedView style={styles.heroSection}>
@@ -59,7 +63,7 @@ export default function HomeScreen() {
 
             </Pressable>
             {faixaColoridaAberta && (
-              <PoomsaeList data ={dadosColoridas.data} categoria="coloridas">
+              <PoomsaeList data={dadosColoridas.data} categoria="coloridas">
 
               </PoomsaeList>
             )}
@@ -77,7 +81,7 @@ export default function HomeScreen() {
             </Pressable>
 
             {faixaPretaAberta && (
-              <PoomsaeList data ={dadosPretas.data} categoria = "pretas">
+              <PoomsaeList data={dadosPretas.data} categoria="pretas">
 
               </PoomsaeList>
             )}
@@ -86,51 +90,52 @@ export default function HomeScreen() {
           {Platform.OS === 'web' && <WebBadge />}
         </SafeAreaView>
       </ThemedView>
-    );
-  }
+    </ScrollView>
+  );
+}
 
-  const styles = StyleSheet.create({
-    container: {
-      flex: 1,
-      justifyContent: 'center',
-      flexDirection: 'row',
-    },
-    safeArea: {
-      flex: 1,
-      paddingHorizontal: Spacing.four,
-      alignItems: 'center',
-      gap: Spacing.three,
-      paddingBottom: BottomTabInset + Spacing.three,
-      maxWidth: MaxContentWidth,
-    },
-    heroSection: {
-      alignItems: 'center',
-      justifyContent: 'center',
-      flex: 1,
-      paddingHorizontal: Spacing.four,
-      gap: Spacing.four,
-    },
-    title: {
-      textAlign: 'center',
-    },
-    code: {
-      textTransform: 'uppercase',
-    },
-    stepContainer: {
-      gap: Spacing.three,
-      alignSelf: 'stretch',
-      paddingHorizontal: Spacing.three,
-      paddingVertical: Spacing.four,
-      borderRadius: Spacing.four,
-    },
-    poomsaeCategoryColofur: {
-      borderStyle: "solid",
-      borderColor: "red",
-      borderWidth: 2
-    },
-    poomsaeCategoryBlack: {
-      borderStyle: "solid",
-      borderColor: "black",
-      borderWidth: 2
-    }
-  });
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    flexDirection: 'row',
+  },
+  safeArea: {
+    flex: 1,
+    paddingHorizontal: Spacing.four,
+    alignItems: 'center',
+    gap: Spacing.three,
+    paddingBottom: BottomTabInset + Spacing.three,
+    maxWidth: MaxContentWidth,
+  },
+  heroSection: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    flex: 1,
+    paddingHorizontal: Spacing.four,
+    gap: Spacing.four,
+  },
+  title: {
+    textAlign: 'center',
+  },
+  code: {
+    textTransform: 'uppercase',
+  },
+  stepContainer: {
+    gap: Spacing.three,
+    alignSelf: 'stretch',
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.four,
+    borderRadius: Spacing.four,
+  },
+  poomsaeCategoryColofur: {
+    borderStyle: "solid",
+    borderColor: "red",
+    borderWidth: 2
+  },
+  poomsaeCategoryBlack: {
+    borderStyle: "solid",
+    borderColor: "black",
+    borderWidth: 2
+  }
+});
