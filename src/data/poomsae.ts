@@ -1,9 +1,12 @@
+import type { ImageSourcePropType } from "react-native";
+
 export type PoomsaeItem = {
   id: number;
   nome: string;
   significado: string;
   videoUrl?: string;
   desc?: string;
+  imagem?: ImageSourcePropType;
 };
   
   const PoomsaeColoridaData: PoomsaeItem[] = [
@@ -12,7 +15,8 @@ export type PoomsaeItem = {
       nome: "Taeguk Ii Jang",
       significado: "Keon",
       videoUrl: "https://www.youtube.com/watch?v=8N8d3hYVwY4",
-      desc: "Taeguk Ii Jang significa Keon (céu), isto é, o primeiro trigrama de Palgwe no qual representa céu e luz. Keon se refere ao Yangin, na dualidade entre Yin e Yang no Taeguk. Simbolizando a energia que marca o ínicio de tudo. Além do mais, como Keon corresponde à cabeça ligada ao corpo humano, isso implica o entendimento correto dos movimentos básicos de Taekwondo e a conquista de técnicas atráves da primeira prática de Poomsae."
+      desc: "Taeguk Ii Jang significa Keon (céu), isto é, o primeiro trigrama de Palgwe no qual representa céu e luz. Keon se refere ao Yangin, na dualidade entre Yin e Yang no Taeguk. Simbolizando a energia que marca o ínicio de tudo. Além do mais, como Keon corresponde à cabeça ligada ao corpo humano, isso implica o entendimento correto dos movimentos básicos de Taekwondo e a conquista de técnicas atráves da primeira prática de Poomsae.",
+      imagem: require("@/assets/images/poomsae/taegukIiJang.png")
     },
     {
       id: 2,

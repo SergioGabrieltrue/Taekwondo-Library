@@ -2,8 +2,8 @@ import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { PoomsaeSections, type PoomsaeItem } from "@/data/poomsae";
 import { useLocalSearchParams } from "expo-router";
-import { Alert, Linking, Pressable, ScrollView, StyleSheet, useWindowDimensions } from "react-native";
-
+import { ImageOff } from 'lucide-react-native';
+import { Alert, Image, Linking, Pressable, ScrollView, StyleSheet, useWindowDimensions } from "react-native";
 
 
 export default function PoomsaeDetails() {
@@ -43,7 +43,10 @@ export default function PoomsaeDetails() {
             await Linking.openURL(url);
         }
         catch (err) {
-            Alert.alert(`A URL deste conteúdo não está ativa ou disponível: ${url}`);
+            Alert.alert(
+                "Não foi possível abrir o vídeo",
+                "Verifique sua conexão ou tente novamente mais tarde."
+            );
         }
     }
 
@@ -60,8 +63,20 @@ export default function PoomsaeDetails() {
                 <ThemedView style={styles.poomsaeContainer}>
                     <ThemedText style={[styles.poomsaeTitle, { fontSize: titleSize }]}>{poomsaeFound.nome}</ThemedText>
                     <ThemedText style={styles.poomsaeDef} type="smallBold">{`Significado: ${poomsaeFound.significado}`}</ThemedText>
-                    <ThemedText style={[styles.poomsaeTitleDesc, {fontSize: subtitleSize}]}>Saiba mais sobre este Poomsae</ThemedText>
+                    <ThemedText style={[styles.poomsaeTitleDesc, { fontSize: subtitleSize }]}>Saiba mais sobre este Poomsae</ThemedText>
                     <ThemedText style={styles.poomsaeDesc}>{poomsaeFound.desc}</ThemedText>
+                    {poomsaeFound.imagem ? (
+                        <Image
+                            source={poomsaeFound.imagem}
+                            style={styles.poomsaeImage}
+                            resizeMode="contain"
+                        />
+                    ) : (
+                        <ThemedView style={styles.imagePlaceholder}>
+                            <ImageOff />
+                            <ThemedText>Imagem ainda não disponível.</ThemedText>
+                        </ThemedView>
+                    )}
                     {poomsaeFound.videoUrl
                         ? (
                             <Pressable
@@ -89,21 +104,6 @@ const styles = StyleSheet.create({
         alignSelf: "center",
         padding: 16,
     },
-
-    poomsaeLink: {
-        padding: 16,
-        margin: 8,
-        borderRadius: 15,
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: "#fa2626",
-        elevation: 4,
-    },
-
-    poomsaeLinkPressed: {
-        backgroundColor: "#fc4e4e",
-        opacity: 0.75,
-    },
     poomsaeDef: {
         marginHorizontal: 16,
         textTransform: "uppercase",
@@ -119,11 +119,40 @@ const styles = StyleSheet.create({
     },
     poomsaeDesc: {
         marginLeft: 16,
-        marginBottom: 16,
+        marginBottom: 8,
         lineHeight: 24,
         maxWidth: 700,
-        alignSelf: "center"
+        alignSelf: "center",
     },
+
+    poomsaeLink: {
+        padding: 16,
+        margin: 8,
+        borderRadius: 15,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: "#fa2626",
+        elevation: 4,
+    },
+
+    poomsaeLinkPressed: {
+        backgroundColor: "#fc4e4e",
+        opacity: 0.75,
+    },
+    poomsaeImage: {
+        width: "100%",
+        height: 500,
+        alignSelf: "center",
+    },
+    imagePlaceholder: {
+        width: "100%",
+        backgroundColor: "#C1C2C7",
+        height: 500,
+        justifyContent: "center",
+        alignItems: "center",
+        borderRadius: 25
+    }
+
 
 });
 
