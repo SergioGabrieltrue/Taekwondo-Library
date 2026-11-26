@@ -3,7 +3,7 @@ import { ThemedView } from "@/components/themed-view";
 import { PoomsaeSections, type PoomsaeItem } from "@/data/poomsae";
 import { useLocalSearchParams } from "expo-router";
 import { ImageOff } from 'lucide-react-native';
-import { Alert, Image, Linking, Pressable, ScrollView, StyleSheet, useWindowDimensions } from "react-native";
+import { Alert, Image, Linking, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 
 
 export default function PoomsaeDetails() {
@@ -12,8 +12,6 @@ export default function PoomsaeDetails() {
     const subtitleSize = width < 400 ? 22 : width < 800 ? 26 : 30;
 
     const { id, categoria } = useLocalSearchParams()
-
-    console.log(width, height)
 
     function validateCategory(categoria: string): PoomsaeItem[] | null {
         if (categoria === "coloridas") {
@@ -54,6 +52,7 @@ export default function PoomsaeDetails() {
         return <ThemedText>Categoria não encontrada</ThemedText>;
     }
 
+
     return (
         poomsaeFound === undefined ?
             <ThemedText>Poomsae não listado</ThemedText> :
@@ -61,16 +60,26 @@ export default function PoomsaeDetails() {
                 padding: 16
             }}>
                 <ThemedView style={styles.poomsaeContainer}>
-                    <ThemedText style={[styles.poomsaeTitle, { fontSize: titleSize }]}>{poomsaeFound.nome}</ThemedText>
-                    <ThemedText style={styles.poomsaeDef} type="smallBold">{`Significado: ${poomsaeFound.significado}`}</ThemedText>
-                    <ThemedText style={[styles.poomsaeTitleDesc, { fontSize: subtitleSize }]}>Saiba mais sobre este Poomsae</ThemedText>
+                    <ThemedView style={styles.poomsaeHeader}>
+                        <ThemedText style={
+                            [styles.poomsaeTitle, {
+                                fontSize: titleSize,
+                                lineHeight: titleSize * 1.2
+                            }
+                            ]
+                        }>{poomsaeFound.nome}</ThemedText>
+                        <ThemedText style={styles.poomsaeDef}>{`Significado • ${poomsaeFound.significado}`}</ThemedText>
+                    </ThemedView>
+                    <ThemedText style={[styles.poomsaeTitleDesc, { fontSize: subtitleSize, lineHeight: subtitleSize * 1.2 }]}>Saiba mais sobre este Poomsae</ThemedText>
                     <ThemedText style={styles.poomsaeDesc}>{poomsaeFound.desc}</ThemedText>
                     {poomsaeFound.imagem ? (
-                        <Image
-                            source={poomsaeFound.imagem}
-                            style={styles.poomsaeImage}
-                            resizeMode="contain"
-                        />
+                        <View style={styles.imageContainer}>
+                            <Image
+                                source={poomsaeFound.imagem}
+                                style={styles.poomsaeImage}
+                                resizeMode="contain"
+                            />
+                        </View>
                     ) : (
                         <ThemedView style={styles.imagePlaceholder}>
                             <ImageOff />
@@ -89,7 +98,7 @@ export default function PoomsaeDetails() {
                                     {`\u25B6 Assista ao vídeo`}
                                 </ThemedText>
                             </Pressable>) :
-                        (<ThemedText>Vídeo indisponível</ThemedText>
+                        (<ThemedText style={styles.poomsaeNotLink}>Vídeo indisponível</ThemedText>
                         )}
 
                 </ThemedView>
@@ -104,13 +113,20 @@ const styles = StyleSheet.create({
         alignSelf: "center",
         padding: 16,
     },
+    poomsaeHeader: {
+        backgroundColor: "#55565B",
+        padding: 16,
+        gap: 8,
+        borderRadius: 25,
+    },
+
     poomsaeDef: {
-        marginHorizontal: 16,
         textTransform: "uppercase",
+        fontWeight: "bold"
     },
     poomsaeTitle: {
-        marginVertical: 24,
-        marginHorizontal: 16
+        fontFamily: "monospace",
+        fontWeight: "bold"
     },
     poomsaeTitleDesc: {
         marginVertical: 16,
@@ -124,6 +140,16 @@ const styles = StyleSheet.create({
         maxWidth: 700,
         alignSelf: "center",
     },
+
+    poomsaeNotLink: {
+        padding: 16,
+        margin: 8,
+        borderRadius: 15,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: "#919297",
+    }
+    ,
 
     poomsaeLink: {
         padding: 16,
@@ -139,15 +165,20 @@ const styles = StyleSheet.create({
         backgroundColor: "#fc4e4e",
         opacity: 0.75,
     },
+    imageContainer: {
+        width: "100%",
+        aspectRatio: 1,
+        alignSelf: "center",
+    },
+
     poomsaeImage: {
         width: "100%",
-        height: 500,
-        alignSelf: "center",
+        height: "100%",
     },
     imagePlaceholder: {
         width: "100%",
         backgroundColor: "#C1C2C7",
-        height: 500,
+        aspectRatio: 1,
         justifyContent: "center",
         alignItems: "center",
         borderRadius: 25
