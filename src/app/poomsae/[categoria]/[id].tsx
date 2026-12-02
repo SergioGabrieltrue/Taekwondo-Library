@@ -1,15 +1,20 @@
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
+import { Fonts } from "@/constants/theme";
 import { PoomsaeSections, type PoomsaeItem } from "@/data/poomsae";
+import { useTheme } from "@/hooks/use-theme";
 import { useLocalSearchParams } from "expo-router";
-import { ImageOff } from 'lucide-react-native';
+import { ImageOff, Play, VideoOff } from 'lucide-react-native';
 import { Alert, Image, Linking, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 
 
+
 export default function PoomsaeDetails() {
-    const { width, height } = useWindowDimensions()
+    const { width } = useWindowDimensions()
     const titleSize = width < 400 ? 36 : width < 800 ? 42 : 48;
     const subtitleSize = width < 400 ? 22 : width < 800 ? 26 : 30;
+
+    const theme = useTheme();
 
     const { id, categoria } = useLocalSearchParams()
 
@@ -60,47 +65,51 @@ export default function PoomsaeDetails() {
                 padding: 16
             }}>
                 <ThemedView style={styles.poomsaeContainer}>
-                    <ThemedView style={styles.poomsaeHeader}>
+                    <ThemedView type="primary" style={styles.poomsaeHeader}>
                         <ThemedText style={
                             [styles.poomsaeTitle, {
                                 fontSize: titleSize,
-                                lineHeight: titleSize * 1.2
+                                lineHeight: titleSize * 1.2,
+                                color: theme.onPrimary
                             }
                             ]
                         }>{poomsaeFound.nome}</ThemedText>
-                        <ThemedText style={styles.poomsaeDef}>{`Significado • ${poomsaeFound.significado}`}</ThemedText>
+                        <ThemedText style={[styles.poomsaeDef, { color: theme.onPrimary }]}>{`Significado • ${poomsaeFound.significado}`}</ThemedText>
                     </ThemedView>
                     <ThemedText style={[styles.poomsaeTitleDesc, { fontSize: subtitleSize, lineHeight: subtitleSize * 1.2 }]}>Saiba mais sobre este Poomsae</ThemedText>
                     <ThemedText style={styles.poomsaeDesc}>{poomsaeFound.desc}</ThemedText>
-                    {poomsaeFound.imagem ? (
-                        <View style={styles.imageContainer}>
+                    <View style={styles.imageContainer}>
+                        {poomsaeFound.imagem ? (
                             <Image
                                 source={poomsaeFound.imagem}
                                 style={styles.poomsaeImage}
                                 resizeMode="contain"
                             />
-                        </View>
-                    ) : (
-                        <ThemedView style={styles.imagePlaceholder}>
-                            <ImageOff />
-                            <ThemedText>Imagem ainda não disponível.</ThemedText>
-                        </ThemedView>
-                    )}
+
+                        ) : (
+                            <ThemedView type="backgroundElement" style={styles.imagePlaceholder}>
+                                <ImageOff size={40} color={theme.textSecondary} />
+                                <ThemedText style={styles.placeholderTitle}>Imagem ainda não disponível.</ThemedText>
+                                <ThemedText style={[styles.placeholderDescription, { color: theme.textSecondary }]} type="small">Este poomsae ainda não possui uma imagem</ThemedText>
+                            </ThemedView>
+                        )}
+                    </View>
                     {poomsaeFound.videoUrl
                         ? (
                             <Pressable
                                 style={({ pressed }) => [
-                                    styles.poomsaeLink,
-                                    pressed && styles.poomsaeLinkPressed
-                                ]}
+                                    styles.poomsaeLink, styles.videoButton,
+                                    { backgroundColor: pressed ? theme.primaryPressed : theme.primary, }
+                                ]} accessibilityHint="Abre o vídeo demonstrativo de Poomsae" accessibilityRole="button"
                                 onPress={() => handlePress(poomsaeFound.videoUrl)}>
-                                <ThemedText>
-                                    {`\u25B6 Assista ao vídeo`}
-                                </ThemedText>
+                                <Play size={18} color={theme.onPrimary}></Play>
+                                <ThemedText style={{ color: theme.onPrimary }}>Assista ao vídeo</ThemedText>
                             </Pressable>) :
-                        (<ThemedText style={styles.poomsaeNotLink}>Vídeo indisponível</ThemedText>
+                        (<ThemedView  type="backgroundElement" style={styles.poomsaeLink}>
+                            <VideoOff size={18} color={theme.textSecondary}></VideoOff>
+                            <ThemedText style={{ color: theme.textSecondary }}>Vídeo indisponível</ThemedText>
+                        </ThemedView>
                         )}
-
                 </ThemedView>
             </ScrollView>
     )
@@ -114,7 +123,6 @@ const styles = StyleSheet.create({
         padding: 16,
     },
     poomsaeHeader: {
-        backgroundColor: "#55565B",
         padding: 16,
         gap: 8,
         borderRadius: 25,
@@ -125,7 +133,7 @@ const styles = StyleSheet.create({
         fontWeight: "bold"
     },
     poomsaeTitle: {
-        fontFamily: "monospace",
+        fontFamily: Fonts?.sans,
         fontWeight: "bold"
     },
     poomsaeTitleDesc: {
@@ -140,33 +148,23 @@ const styles = StyleSheet.create({
         maxWidth: 700,
         alignSelf: "center",
     },
-
-    poomsaeNotLink: {
-        padding: 16,
-        margin: 8,
-        borderRadius: 15,
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: "#919297",
-    }
-    ,
-
     poomsaeLink: {
         padding: 16,
         margin: 8,
         borderRadius: 15,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: "#fa2626",
-        elevation: 4,
+        flexDirection: "row",
+        gap: 6
     },
 
-    poomsaeLinkPressed: {
-        backgroundColor: "#fc4e4e",
-        opacity: 0.75,
+    videoButton: {
+        elevation: 4
     },
+
     imageContainer: {
         width: "100%",
+        maxWidth: 500,
         aspectRatio: 1,
         alignSelf: "center",
     },
@@ -177,11 +175,20 @@ const styles = StyleSheet.create({
     },
     imagePlaceholder: {
         width: "100%",
-        backgroundColor: "#C1C2C7",
-        aspectRatio: 1,
+        height: "100%",
+        gap: 12,
+        padding: 16,
         justifyContent: "center",
         alignItems: "center",
         borderRadius: 25
+    },
+    placeholderTitle: {
+        fontWeight: 600,
+        textAlign: "center"
+    },
+    placeholderDescription: {
+        fontWeight: 400,
+        textAlign: "center"
     }
 
 
