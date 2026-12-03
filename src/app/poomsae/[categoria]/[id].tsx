@@ -3,7 +3,7 @@ import { ThemedView } from "@/components/themed-view";
 import { Fonts } from "@/constants/theme";
 import { PoomsaeSections, type PoomsaeItem } from "@/data/poomsae";
 import { useTheme } from "@/hooks/use-theme";
-import { useLocalSearchParams } from "expo-router";
+import { Stack, useLocalSearchParams } from "expo-router";
 import { ImageOff, Play, VideoOff } from 'lucide-react-native';
 import { Alert, Image, Linking, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 
@@ -59,59 +59,72 @@ export default function PoomsaeDetails() {
 
 
     return (
-        poomsaeFound === undefined ?
-            <ThemedText>Poomsae não listado</ThemedText> :
-            <ScrollView contentContainerStyle={{
-                padding: 16
-            }}>
-                <ThemedView style={styles.poomsaeContainer}>
-                    <ThemedView type="primary" style={styles.poomsaeHeader}>
-                        <ThemedText style={
-                            [styles.poomsaeTitle, {
-                                fontSize: titleSize,
-                                lineHeight: titleSize * 1.2,
-                                color: theme.onPrimary
-                            }
-                            ]
-                        }>{poomsaeFound.nome}</ThemedText>
-                        <ThemedText style={[styles.poomsaeDef, { color: theme.onPrimary }]}>{`Significado • ${poomsaeFound.significado}`}</ThemedText>
-                    </ThemedView>
-                    <ThemedText style={[styles.poomsaeTitleDesc, { fontSize: subtitleSize, lineHeight: subtitleSize * 1.2 }]}>Saiba mais sobre este Poomsae</ThemedText>
-                    <ThemedText style={styles.poomsaeDesc}>{poomsaeFound.desc}</ThemedText>
-                    <View style={styles.imageContainer}>
-                        {poomsaeFound.imagem ? (
-                            <Image
-                                source={poomsaeFound.imagem}
-                                style={styles.poomsaeImage}
-                                resizeMode="contain"
-                            />
+        <>
+            <Stack.Screen options={
+                { title: poomsaeFound?.nome,
+                    headerStyle :{
+                        backgroundColor: theme.primary
+                    },
+                    headerTintColor: theme.onPrimary
+                }
+                } />
 
-                        ) : (
-                            <ThemedView type="backgroundElement" style={styles.imagePlaceholder}>
-                                <ImageOff size={40} color={theme.textSecondary} />
-                                <ThemedText style={styles.placeholderTitle}>Imagem ainda não disponível.</ThemedText>
-                                <ThemedText style={[styles.placeholderDescription, { color: theme.textSecondary }]} type="small">Este poomsae ainda não possui uma imagem</ThemedText>
-                            </ThemedView>
-                        )}
-                    </View>
-                    {poomsaeFound.videoUrl
-                        ? (
-                            <Pressable
-                                style={({ pressed }) => [
-                                    styles.poomsaeLink, styles.videoButton,
-                                    { backgroundColor: pressed ? theme.primaryPressed : theme.primary, }
-                                ]} accessibilityHint="Abre o vídeo demonstrativo de Poomsae" accessibilityRole="button"
-                                onPress={() => handlePress(poomsaeFound.videoUrl)}>
-                                <Play size={18} color={theme.onPrimary}></Play>
-                                <ThemedText style={{ color: theme.onPrimary }}>Assista ao vídeo</ThemedText>
-                            </Pressable>) :
-                        (<ThemedView  type="backgroundElement" style={styles.poomsaeLink}>
-                            <VideoOff size={18} color={theme.textSecondary}></VideoOff>
-                            <ThemedText style={{ color: theme.textSecondary }}>Vídeo indisponível</ThemedText>
+            {poomsaeFound === undefined ? (
+                <ThemedText>Poomsae não listado</ThemedText>
+            ) :(
+                <ScrollView contentContainerStyle={{
+                    padding: 16
+                }}>
+                    <ThemedView style={styles.poomsaeContainer}>
+                        <ThemedView type="primary" style={styles.poomsaeHeader}>
+                            <ThemedText style={
+                                [styles.poomsaeTitle, {
+                                    fontSize: titleSize,
+                                    lineHeight: titleSize * 1.2,
+                                    color: theme.onPrimary
+                                }
+                                ]
+                            }>{poomsaeFound.nome}</ThemedText>
+                            <ThemedText style={[styles.poomsaeDef, { color: theme.onPrimary }]}>{`Significado • ${poomsaeFound.significado}`}</ThemedText>
                         </ThemedView>
-                        )}
-                </ThemedView>
-            </ScrollView>
+                        <ThemedText style={[styles.poomsaeTitleDesc, { fontSize: subtitleSize, lineHeight: subtitleSize * 1.2 }]}>Saiba mais sobre este Poomsae</ThemedText>
+                        <ThemedText style={styles.poomsaeDesc}>{poomsaeFound.desc}</ThemedText>
+                        <View style={styles.imageContainer}>
+                            {poomsaeFound.imagem ? (
+                                <Image
+                                    source={poomsaeFound.imagem}
+                                    style={styles.poomsaeImage}
+                                    resizeMode="contain"
+                                />
+
+                            ) : (
+                                <ThemedView type="backgroundElement" style={styles.imagePlaceholder}>
+                                    <ImageOff size={40} color={theme.textSecondary} />
+                                    <ThemedText style={styles.placeholderTitle}>Imagem ainda não disponível.</ThemedText>
+                                    <ThemedText style={[styles.placeholderDescription, { color: theme.textSecondary }]} type="small">Este poomsae ainda não possui uma imagem</ThemedText>
+                                </ThemedView>
+                            )}
+                        </View>
+                        {poomsaeFound.videoUrl
+                            ? (
+                                <Pressable
+                                    style={({ pressed }) => [
+                                        styles.poomsaeLink, styles.videoButton,
+                                        { backgroundColor: pressed ? theme.primaryPressed : theme.primary, }
+                                    ]} accessibilityHint="Abre o vídeo demonstrativo de Poomsae" accessibilityRole="button"
+                                    onPress={() => handlePress(poomsaeFound.videoUrl)}>
+                                    <Play size={18} color={theme.onPrimary}></Play>
+                                    <ThemedText style={{ color: theme.onPrimary }}>Assista ao vídeo</ThemedText>
+                                </Pressable>) :
+                            (<ThemedView type="backgroundElement" style={styles.poomsaeLink}>
+                                <VideoOff size={18} color={theme.textSecondary}></VideoOff>
+                                <ThemedText style={{ color: theme.textSecondary }}>Vídeo indisponível</ThemedText>
+                            </ThemedView>
+                            )}
+                    </ThemedView>
+                </ScrollView>
+            )} 
+        </>
     )
 }
 
