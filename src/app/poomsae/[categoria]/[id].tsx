@@ -1,11 +1,12 @@
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
-import { Fonts } from "@/constants/theme";
+import { Fonts, MaxContentWidth, Spacing } from "@/constants/theme";
 import { PoomsaeSections, type PoomsaeItem } from "@/data/poomsae";
 import { useTheme } from "@/hooks/use-theme";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { ImageOff, Play, VideoOff } from 'lucide-react-native';
 import { Alert, Image, Linking, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+
 
 
 
@@ -61,19 +62,20 @@ export default function PoomsaeDetails() {
     return (
         <>
             <Stack.Screen options={
-                { title: poomsaeFound?.nome,
-                    headerStyle :{
+                {
+                    title: "Detalhes do Poomsae",
+                    headerStyle: {
                         backgroundColor: theme.primary
                     },
                     headerTintColor: theme.onPrimary
                 }
-                } />
+            } />
 
             {poomsaeFound === undefined ? (
                 <ThemedText>Poomsae não listado</ThemedText>
-            ) :(
+            ) : (
                 <ScrollView contentContainerStyle={{
-                    padding: 16
+                    padding: Spacing.three
                 }}>
                     <ThemedView style={styles.poomsaeContainer}>
                         <ThemedView type="primary" style={styles.poomsaeHeader}>
@@ -87,8 +89,13 @@ export default function PoomsaeDetails() {
                             }>{poomsaeFound.nome}</ThemedText>
                             <ThemedText style={[styles.poomsaeDef, { color: theme.onPrimary }]}>{`Significado • ${poomsaeFound.significado}`}</ThemedText>
                         </ThemedView>
-                        <ThemedText style={[styles.poomsaeTitleDesc, { fontSize: subtitleSize, lineHeight: subtitleSize * 1.2 }]}>Saiba mais sobre este Poomsae</ThemedText>
-                        <ThemedText style={styles.poomsaeDesc}>{poomsaeFound.desc}</ThemedText>
+                        <View style={styles.descriptionContainer}>
+                            <ThemedText style={[styles.poomsaeTitleDesc, { fontSize: subtitleSize, lineHeight: subtitleSize * 1.2 }]}>
+                                Sobre este Poomsae
+                            </ThemedText>
+                            <ThemedText style={styles.poomsaeDesc}>{poomsaeFound.desc}</ThemedText>
+                        </View>
+
                         <View style={styles.imageContainer}>
                             {poomsaeFound.imagem ? (
                                 <Image
@@ -123,7 +130,7 @@ export default function PoomsaeDetails() {
                             )}
                     </ThemedView>
                 </ScrollView>
-            )} 
+            )}
         </>
     )
 }
@@ -131,13 +138,13 @@ export default function PoomsaeDetails() {
 const styles = StyleSheet.create({
     poomsaeContainer: {
         width: "100%",
-        maxWidth: 800,
+        maxWidth: MaxContentWidth,
         alignSelf: "center",
-        padding: 16,
+        gap: Spacing.four,
     },
     poomsaeHeader: {
-        padding: 16,
-        gap: 8,
+        padding: Spacing.three,
+        gap: Spacing.two,
         borderRadius: 25,
     },
 
@@ -149,21 +156,21 @@ const styles = StyleSheet.create({
         fontFamily: Fonts?.sans,
         fontWeight: "bold"
     },
-    poomsaeTitleDesc: {
-        marginVertical: 16,
-        marginHorizontal: 16,
-
-    },
-    poomsaeDesc: {
-        marginLeft: 16,
-        marginBottom: 8,
-        lineHeight: 24,
+    descriptionContainer: {
+        gap: Spacing.three,
         maxWidth: 700,
         alignSelf: "center",
     },
+    poomsaeTitleDesc: {
+
+    },
+    poomsaeDesc: {
+        lineHeight: Spacing.four,
+        fontWeight: 400,
+
+    },
     poomsaeLink: {
-        padding: 16,
-        margin: 8,
+        padding: Spacing.three,
         borderRadius: 15,
         alignItems: "center",
         justifyContent: "center",
@@ -190,7 +197,7 @@ const styles = StyleSheet.create({
         width: "100%",
         height: "100%",
         gap: 12,
-        padding: 16,
+        padding: Spacing.three,
         justifyContent: "center",
         alignItems: "center",
         borderRadius: 25
