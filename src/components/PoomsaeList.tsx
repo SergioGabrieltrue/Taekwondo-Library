@@ -1,24 +1,31 @@
+import { Spacing } from "@/constants/theme";
 import type { PoomsaeItem } from "@/data/poomsae";
 import { useRouter } from "expo-router";
-import { FlatList, Pressable, StyleSheet, useWindowDimensions } from "react-native";
+import { useState } from "react";
+import { Pressable, StyleSheet } from "react-native";
 import { ThemedText } from "./themed-text";
 import { ThemedView } from "./themed-view";
-
-
 
 type PoomsaeListProps = {
     data: PoomsaeItem[],
     categoria: "pretas" | "coloridas"
 }
 
-
-
 export default function PoomsaeList({ data, categoria }: PoomsaeListProps) {
 
     const router = useRouter()
-    const {width} = useWindowDimensions()
+    const minCardWidth = 200;
+    const gap = Spacing.three;
 
-    const columns = width < 600 ? 1 : width < 1000 ? 2 : 3;
+    const [containerWidth, setContainerWidth] = useState(0);
+
+    const availableColumns = Math.floor(
+        (containerWidth + gap) / (minCardWidth + gap)
+    );
+
+    const columns = Math.max(1, Math.min(3, availableColumns));
+
+    const cardWidth = containerWidth > 0 ? (containerWidth - (columns - 1) * gap) / columns : "100%"
 
     const handleDetails = (id: number, categoria: PoomsaeListProps["categoria"]) => {
         if (!id) {
@@ -28,20 +35,18 @@ export default function PoomsaeList({ data, categoria }: PoomsaeListProps) {
     }
 
     return (
-        <FlatList
-            keyExtractor={(item) => item.id.toString()}
-            data={data}
-            key={columns}
-            numColumns={columns}
-            columnWrapperStyle={columns > 1 ? { gap: 16 } : undefined}
-            
-            renderItem={({ item }) => {
-                const urlPoomsae = item.videoUrl
-                // const idPoomsae = item.id
+        <ThemedView style={styles.listContainer}
+            onLayout={(event) => {
+                console.log(event.nativeEvent.layout.width)
+                setContainerWidth(event.nativeEvent.layout.width)
+            }}>
+            {data.map((item) => {
+                const urlPoomsae = item.videoUrl;
 
                 return (<Pressable
                     onPress={() => handleDetails(item.id, categoria)}
-                    style={styles.cardList} >
+                    style={{ width: cardWidth }}
+                    key={item.id}>
                     {({ pressed }) => (
 
                         <ThemedView style={[
@@ -64,21 +69,19 @@ export default function PoomsaeList({ data, categoria }: PoomsaeListProps) {
                     )}
                 </Pressable>
                 )
-
-            }}
-        >
-        </FlatList>
+            })}
+        </ThemedView>
     )
 }
 
 const styles = StyleSheet.create({
-    cardList: {
-        flex: 1,
-    }
-    ,
+    listContainer: {
+        flexDirection: "row",
+        flexWrap: "wrap",
+        gap: Spacing.three,
+    },
     cardPoomsae: {
         padding: 16,
-        marginVertical: 8,
         borderWidth: 2,
         borderStyle: 'solid', // Opções: 'solid', 'dotted' ou 'dashed'
         borderColor: '#8E8E93',
